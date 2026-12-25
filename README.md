@@ -8,7 +8,7 @@
 This repository contains the GameMonetize.com SDK for WebGL Unity3D games. This allows you to display advertisements in the games published within the GameMonetize.com network. https://GameMonetize.com
 
 # STEP 1:
-<p>Download here: <a href="https://drive.google.com/file/d/1bUobjZohH6CusVFwnHmNbYeZJiIjLMai/">https://drive.google.com/file/d/1bUobjZohH6CusVFwnHmNbYeZJiIjLMai/</a></p>
+<p>Download the latest plugin (v7, with rewarded ads): <a href="https://github.com/MonetizeGame/GameMonetize.com-SDK-Unity3D/releases/latest">https://github.com/MonetizeGame/GameMonetize.com-SDK-Unity3D/releases/latest</a></p>
 
 <p><img src="https://gamemonetize.com/images/unity3d/unity1.png"  width="800" alt=""></p>
 
@@ -62,6 +62,46 @@ Make use of the events GameMonetize.OnResumeGame and GameMonetize.OnPauseGame fo
 	  GameMonetize.Instance.ShowAd();	
 	}
 }</pre>
+
+# Rewarded ads
+The GameMonetize SDK now has rewarded ads: the player chooses to watch a video ad for a reward (coins, an extra life, a hint), and the reward is given only when the ad was watched to the end.
+Rewarded ads are in the plugin since v7 ([download](https://github.com/MonetizeGame/GameMonetize.com-SDK-Unity3D/releases/latest)). Import v7 over v6: the files update in place.
+- `GameMonetize.Instance.ShowRewardedAd()`: call it from the player's button click. Rewarded ads only start from a player's click or tap.
+- `GameMonetize.OnRewardedGranted`: the player watched the whole ad. Give the reward here.
+- `GameMonetize.OnRewardedSkipped(string reason)`: no reward. The reason is `skipped`, `no_ad`, `timeout`, `no_click`, `limit`, `busy`, `bot`, `not_ready` or `disabled`.
+- `GameMonetize.Instance.IsRewardedReady()`: show your reward button only when it is true.
+
+<pre>public class RewardExample: MonoBehaviour {
+	public GameObject rewardButton;
+	int coins;
+
+	void Awake()
+	{
+	  GameMonetize.OnRewardedGranted += GiveReward;
+	  GameMonetize.OnRewardedSkipped += NoReward;
+	}
+
+	void OnDestroy()
+	{
+	  GameMonetize.OnRewardedGranted -= GiveReward;
+	  GameMonetize.OnRewardedSkipped -= NoReward;
+	}
+
+	void Update()
+	{
+	  rewardButton.SetActive(GameMonetize.Instance.IsRewardedReady());
+	}
+
+	public void OnRewardButtonClick()
+	{
+	  GameMonetize.Instance.ShowRewardedAd();
+	}
+
+	void GiveReward() { coins += 100; }
+	void NoReward(string reason) { Debug.Log("No reward: " + reason); }
+}</pre>
+
+The game pauses and resumes with OnPauseGame / OnResumeGame as with every ad. Up to 20 rewarded ads per player per hour.
 
 # FAQ
 <h2>How to upload a game files?</h2>
